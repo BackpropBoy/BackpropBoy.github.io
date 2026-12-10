@@ -121,9 +121,9 @@ const BANDS = [
 const SETS = {rgb:['B02','B03','B04'], nir:['B02','B03','B04','B08'], all:BANDS.map(b => b[0])};
 const HUE = {B02:'#3d7be0',B03:'#3fa45b',B04:'#d9483b',B08:'#8e1f2a'};
 const READ = {
-  rgb:[['84.96%','TinyVGG test, ± 0.44'],['93.01%','TinyVgg2 test, ± 0.21'],['98.98%','ResNet-18, pretrained, RGB only']],
-  nir:[['90.75%','TinyVGG test, ± 0.61'],['94.99%','TinyVgg2 test, ± 0.20'],['+5.79','points for TinyVGG from NIR alone']],
-  all:[['95.04%','TinyVGG test, ± 0.21'],['97.18%','TinyVgg2 test, ± 0.11'],['+4.29','points from the other 9 bands together']]};
+  rgb:[['84.96%','TinyVGG test, ± 0.44'],['93.01%','TinyVGG2 test, ± 0.21'],['98.98%','ResNet-18, pretrained, RGB only']],
+  nir:[['90.75%','TinyVGG test, ± 0.61'],['94.99%','TinyVGG2 test, ± 0.20'],['+5.79','points for TinyVGG from NIR alone']],
+  all:[['95.04%','TinyVGG test, ± 0.21'],['97.18%','TinyVGG2 test, ± 0.11'],['+4.29','points from the other 9 bands together']]};
 let bandKey = 'rgb';
 const bsvg = $('#bandSvg');
 function drawBands() {
@@ -155,7 +155,7 @@ function seg(id, fn) {
 seg('#bandSeg', k => { bandKey = k; drawBands(); });
 
 /* ---------- experiment rows ---------- */
-const M = {res:['ResNet-18','var(--red)'], tv:['TinyVGG','var(--blue)'], tv2:['TinyVgg2','var(--ochre)']};
+const M = {res:['ResNet-18','var(--red)'], tv:['TinyVGG','var(--blue)'], tv2:['TinyVGG2','var(--ochre)']};
 // [model, setting, valMean, valStd, testMean, testStd]
 const R = {
   aug:[['res','No augmentation',98.73,.12,98.57,.02],['res','Flip + crop',98.95,.01,98.98,.05],['res','TrivialAugment',98.81,.03,98.93,.12],
@@ -166,7 +166,7 @@ const R = {
 const NOTE = {
   aug:'RGB input, each model at its own learning rate, 30 epochs. ResNet-18 gained a small but consistent +0.41 from flip + crop. TinyVGG stayed at 84–85% whatever the augmentation; its training accuracy fell below validation, so it was too small, not overfitting.',
   bands:'TinyVGG, flip + crop, learning rate 0.003. Only the first conv layer changes (3 → 4 → 13 channels). Every run with more bands beat every run with fewer, on validation and test.',
-  size:'TinyVgg2 has 64 filters and BatchNorm, with its own learning-rate search (0.0003). The bigger model gained +8.05 on RGB and +2.14 on all 13 bands, so extra bands mattered less once capacity rose.',
+  size:'TinyVGG2 has 64 filters and BatchNorm, with its own learning-rate search (0.0003). The bigger model gained +8.05 on RGB and +2.14 on all 13 bands, so extra bands mattered less once capacity rose.',
   all:'Every setting from the three experiments, sorted by accuracy. RGB-only ResNet-18 sits on top.'};
 const LO = 82, HI = 100, pos = v => ((Math.max(LO, Math.min(HI, v)) - LO) / (HI - LO)) * 100;
 $('#ticks').innerHTML = [82,85,88,91,94,97,100].map(t => `<span style="left:${pos(t)}%">${t}%</span>`).join('');
@@ -214,11 +214,11 @@ diverge('#ndvi', [['Forest',.72],['Pasture',.66],['Highway',.44],['Herbaceous ve
 const LRS = ['0.00003','0.0001','0.0003','0.001','0.003','0.01'];
 const LRD = [['ResNet-18',{'0.00003':98.0,'0.0001':98.2,'0.0003':96.2,'0.001':'94.7*'},'0.0001'],
   ['TinyVGG',{'0.0003':59.4,'0.001':67.0,'0.003':76.8,'0.01':69.6},'0.003'],
-  ['TinyVgg2',{'0.0001':70.7,'0.0003':76.2},'0.0003']];
+  ['TinyVGG2',{'0.0001':70.7,'0.0003':76.2},'0.0003']];
 $('#lr').innerHTML = `<thead><tr><th>Model</th>${LRS.map(l => `<th class="n">${l}</th>`).join('')}<th class="n">Picked</th></tr></thead><tbody>` +
   LRD.map(([m, d, p]) => `<tr><td>${m}</td>${LRS.map(l => d[l] === undefined ? '<td class="n small">—</td>' : `<td class="n">${l === p ? `<b>${d[l]}%</b>` : d[l] + '%'}</td>`).join('')}<td class="n"><span class="pill">${p}</span></td></tr>`).join('') +
   `</tbody>`;
-$('#lr').insertAdjacentHTML('afterend', '<p class="small" style="margin-top:10px">* jumped around between epochs. — not tried, or for TinyVgg2’s larger values, output not saved.</p>');
+$('#lr').insertAdjacentHTML('afterend', '<p class="small" style="margin-top:10px">* jumped around between epochs. — not tried, or for TinyVGG2’s larger values, output not saved.</p>');
 
 /* ---------- reveal ---------- */
 const rvObs = new IntersectionObserver(es => es.forEach(e => {
