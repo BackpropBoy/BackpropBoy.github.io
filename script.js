@@ -3,6 +3,41 @@ document.documentElement.classList.add('js');
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const raf2 = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+
+/* ---------- reveal plumbing: run callbacks when a .rv block scrolls in ---------- */
+const pending = new Map();
+function show(el) {
+  if (el.classList.contains('in')) return;
+  el.classList.add('in');
+  (pending.get(el) || []).forEach(f => f());
+  pending.delete(el);
+}
+// run fn once the node's .rv block is visible (now, if it already is)
+function whenShown(node, fn) {
+  const rv = node.closest('.rv');
+  if (!rv || reduce || rv.classList.contains('in')) { raf2(fn); return; }
+  if (!pending.has(rv)) pending.set(rv, []);
+  pending.get(rv).push(fn);
+}
+
+/* ---------- count-up numbers ---------- */
+const numOf = s => { const m = /([\d,]*\.?\d+)/.exec(s || ''); return m ? parseFloat(m[1].replace(/,/g, '')) : null; };
+function countUp(el, to, from = 0, dur = 1100, delay = 0) {
+  const m = /^([^\d]*)([\d,]*\.?\d+)(.*)$/.exec(to);
+  if (!m || reduce) { el.textContent = to; return; }
+  const [, pre, num, suf] = m, target = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, comma = num.includes(',');
+  const fmt = v => pre + (comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec)) + suf;
+  const t0 = performance.now() + delay;
+  cancelAnimationFrame(el._raf);
+  el.textContent = fmt(from); // start value shows immediately, so the final value never flashes first
+  const step = now => {
+    const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - (1 - p) ** 3;
+    el.textContent = p < 1 ? fmt(from + (target - from) * e) : to;
+    if (p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
 
 /* ---------- nav ---------- */
 const burger = $('#burger'), links = $('#links');
@@ -11,21 +46,38 @@ burger.addEventListener('click', () => {
   burger.setAttribute('aria-expanded', o);
   burger.textContent = o ? '✕' : '☰';
 });
-links.addEventListener('click', e => { if (e.target.tagName === 'A') { links.classList.remove('open'); burger.setAttribute('aria-expanded', false); burger.textContent = '☰'; } });
+links.addEventListener('click', e => { if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded', false); burger.textContent = '☰'; } });
 const navObs = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
 }), {rootMargin: '-45% 0px -50% 0px'});
 document.querySelectorAll('main section[id]').forEach(s => navObs.observe(s));
 
+/* ---------- scroll: progress line, nav shadow, back-to-top ---------- */
+const prog = $('#progress'), nav = $('.nav'), toTop = $('#totop');
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  prog.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+  nav.classList.toggle('scrolled', y > 8);
+  toTop.classList.toggle('show', y > innerHeight * 1.2);
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
+addEventListener('resize', onScroll);
+onScroll();
+toTop.addEventListener('click', () => scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}));
+
 /* ---------- theme toggle ---------- */
 const root = document.documentElement, themeBtn = $('#theme'), sysDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+let themeT;
 function syncTheme() {
   const d = isDark();
   root.classList.toggle('is-dark', d);
   themeBtn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
 }
 themeBtn.addEventListener('click', () => {
+  if (!reduce) { root.classList.add('theming'); clearTimeout(themeT); themeT = setTimeout(() => root.classList.remove('theming'), 450); }
   const next = isDark() ? 'light' : 'dark';
   root.dataset.theme = next;
   try { localStorage.setItem('theme', next); } catch (e) {}
@@ -44,6 +96,12 @@ document.addEventListener('pointermove', e => {
   const y = e.clientY - tip.offsetHeight - 12 < 8 ? e.clientY + 18 : e.clientY - tip.offsetHeight - 12;
   tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
 });
+
+/* ---------- hero: letter-by-letter name, count-up stats ---------- */
+const h1 = $('.hero h1'), heroName = h1.textContent;
+h1.setAttribute('aria-label', heroName);
+h1.innerHTML = [...heroName].map((ch, i) => ch === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--i:${i}">${esc(ch)}</span>`).join('');
+document.querySelectorAll('.stat b').forEach((b, i) => countUp(b, b.textContent, 0, 1400, 550 + i * 90));
 
 /* ---------- hero: procedural satellite scene ---------- */
 const GW = 200, GH = 110;
@@ -86,12 +144,15 @@ function paint(mode) {
   g.putImageData(img, 0, 0); return c;
 }
 const rgb = paint(0), nir = paint(1);
-const cv = $('#sat'), cx = cv.getContext('2d');
-let sweep = .55, t0 = performance.now(), running = true;
+const scene = $('#scene'), cv = $('#sat'), cx = cv.getContext('2d');
+let sweep = .55, target = null, t0 = performance.now(), running = true;
 function sizeCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; }
 function frame(now) {
-  const W = cv.width, H = cv.height;
-  if (!reduce) sweep = .5 + .42 * Math.sin((now - t0) / 4200);
+  const W = cv.width, H = cv.height, d = (W / cv.clientWidth) || 1;
+  if (!reduce) {
+    const goal = target ?? (.5 + .42 * Math.sin((now - t0) / 4200));
+    sweep += (goal - sweep) * (target === null ? .04 : .22);
+  }
   const sc = Math.max(W / GW, H / GH), dw = GW * sc, dh = GH * sc, ox = (W - dw) / 2, oy = (H - dh) / 2;
   cx.imageSmoothingEnabled = false;
   cx.drawImage(rgb, ox, oy, dw, dh);
@@ -103,15 +164,53 @@ function frame(now) {
   for (let x = ox % tile; x < W; x += tile) { cx.moveTo(x, 0); cx.lineTo(x, H); }
   for (let y = oy % tile; y < H; y += tile) { cx.moveTo(0, y); cx.lineTo(W, y); }
   cx.stroke();
-  const grd = cx.createLinearGradient(sx - 40, 0, sx + 2, 0); grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(255,255,255,.35)');
-  cx.fillStyle = grd; cx.fillRect(sx - 40, 0, 42, H);
-  cx.fillStyle = '#fff'; cx.fillRect(sx - 1, 0, 2, H);
+  const grd = cx.createLinearGradient(sx - 40 * d, 0, sx + 2, 0); grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(255,255,255,.35)');
+  cx.fillStyle = grd; cx.fillRect(sx - 40 * d, 0, 40 * d + 2, H);
+  cx.fillStyle = '#fff'; cx.fillRect(sx - d, 0, 2 * d, H);
+  // slider handle
+  const cy = H / 2, R = 17 * d;
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 14 * d;
+  cx.beginPath(); cx.arc(sx, cy, R, 0, Math.PI * 2); cx.fillStyle = '#fff'; cx.fill(); cx.restore();
+  cx.fillStyle = '#0f1214';
+  for (const s of [-1, 1]) { cx.beginPath(); cx.moveTo(sx + s * 4 * d, cy - 5 * d); cx.lineTo(sx + s * 9 * d, cy); cx.lineTo(sx + s * 4 * d, cy + 5 * d); cx.closePath(); cx.fill(); }
   if (running && !reduce) requestAnimationFrame(frame);
 }
+function aim(e) {
+  const r = scene.getBoundingClientRect();
+  target = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  scene.classList.add('touched');
+  if (reduce) { sweep = target; frame(performance.now()); }
+}
+scene.addEventListener('pointerdown', aim);
+scene.addEventListener('pointermove', aim);
+scene.addEventListener('pointerleave', () => { target = null; });
+scene.addEventListener('pointercancel', () => { target = null; });
 const sceneRO = new ResizeObserver(() => { sizeCanvas(); frame(performance.now()); });
 sceneRO.observe(cv);
 const sceneIO = new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was && !reduce) requestAnimationFrame(frame); });
 sceneIO.observe(cv);
+
+/* ---------- segmented controls with a sliding indicator ---------- */
+function placeInd(el, instant) {
+  const b = el.querySelector('[aria-pressed=true]'), ind = el.querySelector('.ind');
+  if (!b || !ind) return;
+  if (instant) ind.style.transition = 'none';
+  Object.assign(ind.style, {left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px'});
+  if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
+}
+function seg(id, fn) {
+  const el = $(id);
+  el.insertAdjacentHTML('afterbegin', '<span class="ind" aria-hidden="true"></span>');
+  el.classList.add('has-ind');
+  const segRO = new ResizeObserver(() => placeInd(el, true)); segRO.observe(el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    placeInd(el);
+    fn(b.dataset.k);
+  });
+}
 
 /* ---------- band explorer ---------- */
 const BANDS = [
@@ -124,37 +223,47 @@ const READ = {
   rgb:[['84.96%','TinyVGG test, ± 0.44'],['93.01%','TinyVGG2 test, ± 0.21'],['98.98%','ResNet-18, pretrained, RGB only']],
   nir:[['90.75%','TinyVGG test, ± 0.61'],['94.99%','TinyVGG2 test, ± 0.20'],['+5.79','points for TinyVGG from NIR alone']],
   all:[['95.04%','TinyVGG test, ± 0.21'],['97.18%','TinyVGG2 test, ± 0.11'],['+4.29','points from the other 9 bands together']]};
-let bandKey = 'rgb';
-const bsvg = $('#bandSvg');
-function drawBands() {
-  const W = bsvg.clientWidth, H = bsvg.clientHeight, narrow = W < 520, on = new Set(SETS[bandKey]);
+let bandKey = 'rgb', prevOn = new Set();
+const bsvg = $('#bandSvg'), bandRead = $('#bandRead');
+function buildBands() {
+  const W = bsvg.clientWidth, H = bsvg.clientHeight, narrow = W < 520;
   const bot = narrow ? 26 : 44, top = 8, cw = W / BANDS.length, bw = Math.min(cw * .62, 44);
   let s = `<line x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}" stroke="var(--line)"/>`;
-  BANDS.forEach(([id, nm, res, what], i) => {
-    const h = (H - bot - top) * (res === 10 ? 1 : res === 20 ? .64 : .34), x = i * cw + (cw - bw) / 2, sel = on.has(id);
-    const fill = sel ? (HUE[id] || 'var(--ink)') : 'transparent';
-    const tipTxt = `<b>${id} · ${what}</b><br>${nm} nm · ${res} m${sel ? '<br>Used in this setting' : ''}`;
-    s += `<g data-tip="${esc(tipTxt)}"><rect x="${i * cw}" y="0" width="${cw}" height="${H}" fill="transparent"/>
-      <rect x="${x}" y="${H - bot - h}" width="${bw}" height="${h}" rx="4" fill="${fill}" stroke="${sel ? 'none' : 'var(--grey)'}" stroke-dasharray="${sel ? '' : '3 3'}" style="transition:fill .35s"/></g>
-      <text x="${i * cw + cw / 2}" y="${H - bot + 17}" text-anchor="middle" font-size="${narrow ? 11 : 13}" fill="var(--${sel ? 'ink' : 'mute'})" font-weight="${sel ? 700 : 400}">${id}</text>`;
+  BANDS.forEach(([id, nm, res], i) => {
+    const h = (H - bot - top) * (res === 10 ? 1 : res === 20 ? .64 : .34), x = i * cw + (cw - bw) / 2;
+    s += `<g class="bd" data-id="${id}"><rect x="${i * cw}" y="0" width="${cw}" height="${H}" fill="transparent"/>
+      <rect class="b" x="${x}" y="${H - bot - h}" width="${bw}" height="${h}" rx="4"/></g>
+      <text class="bl" data-id="${id}" x="${i * cw + cw / 2}" y="${H - bot + 17}" text-anchor="middle" font-size="${narrow ? 11 : 13}">${id}</text>`;
     if (!narrow) s += `<text x="${i * cw + cw / 2}" y="${H - bot + 35}" text-anchor="middle" font-size="12" fill="var(--mute)">${nm}</text>`;
   });
   bsvg.innerHTML = s;
-  $('#bandRead').innerHTML = READ[bandKey].map(([b, t]) => `<div class="ro"><b>${b}</b><span>${t}</span></div>`).join('');
+  updateBands(true);
 }
-const bandRO = new ResizeObserver(drawBands); bandRO.observe(bsvg);
-
-function seg(id, fn) {
-  const el = $(id);
-  el.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    fn(b.dataset.k);
+function updateBands(first) {
+  const on = new Set(SETS[bandKey]);
+  bsvg.querySelectorAll('g.bd').forEach(g => {
+    const id = g.dataset.id, sel = on.has(id), r = g.querySelector('.b'), [, nm, res, what] = BANDS.find(b => b[0] === id);
+    Object.assign(r.style, {fill: sel ? (HUE[id] || 'var(--ink)') : 'transparent', stroke: sel ? 'transparent' : 'var(--grey)', strokeDasharray: sel ? '0' : '3 3'});
+    g.dataset.tip = `<b>${id} · ${what}</b><br>${nm} nm · ${res} m${sel ? '<br>Used in this setting' : ''}`;
+    if (!first && sel && !prevOn.has(id)) { r.classList.remove('pop'); void r.getBBox(); r.classList.add('pop'); }
+  });
+  bsvg.querySelectorAll('text.bl').forEach(t => { const sel = on.has(t.dataset.id); t.style.fill = sel ? 'var(--ink)' : 'var(--mute)'; t.style.fontWeight = sel ? 700 : 400; });
+  prevOn = on;
+}
+function updateRead() {
+  if (!bandRead.children.length) bandRead.innerHTML = READ[bandKey].map(() => '<div class="ro"><b></b><span></span></div>').join('');
+  [...bandRead.children].forEach((d, i) => {
+    const [val, txt] = READ[bandKey][i], b = d.querySelector('b'), from = numOf(b.textContent);
+    if (from === null) b.textContent = val; else countUp(b, val, from, 700);
+    d.querySelector('span').textContent = txt;
   });
 }
-seg('#bandSeg', k => { bandKey = k; drawBands(); });
+const bandRO = new ResizeObserver(buildBands); bandRO.observe(bsvg);
+updateRead();
+whenShown(bandRead, () => bandRead.querySelectorAll('b').forEach((b, i) => countUp(b, READ[bandKey][i][0], 0, 1000)));
+seg('#bandSeg', k => { bandKey = k; updateBands(); updateRead(); });
 
-/* ---------- experiment rows ---------- */
+/* ---------- experiment rows (dots glide between views) ---------- */
 const M = {res:['ResNet-18','var(--red)'], tv:['TinyVGG','var(--blue)'], tv2:['TinyVGG2','var(--ochre)']};
 // [model, setting, valMean, valStd, testMean, testStd]
 const R = {
@@ -170,38 +279,49 @@ const NOTE = {
   all:'Every setting from the three experiments, sorted by accuracy. RGB-only ResNet-18 sits on top.'};
 const LO = 82, HI = 100, pos = v => ((Math.max(LO, Math.min(HI, v)) - LO) / (HI - LO)) * 100;
 $('#ticks').innerHTML = [82,85,88,91,94,97,100].map(t => `<span style="left:${pos(t)}%">${t}%</span>`).join('');
-let expKey = 'aug', split = 't';
+let expKey = 'aug', split = 't', prevRows = [], firstRows = true;
 function drawRows() {
-  let rows = expKey === 'all'
+  const rows = expKey === 'all'
     ? [...R.aug, ...R.bands.slice(1), ...R.size.filter(r => r[0] === 'tv2')]
     : R[expKey].slice();
   const mi = split === 't' ? 4 : 2;
   if (expKey === 'all') rows.sort((a, b) => b[mi] - a[mi]);
   const best = Math.max(...rows.map(r => r[mi]));
+  const goal = rows.map(r => ({d: pos(r[mi]), l: pos(r[mi] - r[mi + 1]), w: pos(r[mi] + r[mi + 1]) - pos(r[mi] - r[mi + 1])}));
   $('#expNote').textContent = NOTE[expKey];
-  $('#rows').innerHTML = rows.map(r => {
-    const [m, set] = r, mean = r[mi], sd = r[mi + 1], [name, col] = M[m];
+  const box = $('#rows');
+  box.innerHTML = rows.map((r, i) => {
+    const [m, set] = r, mean = r[mi], sd = r[mi + 1], [name, col] = M[m], s = prevRows[i] || {d: 0, l: 0, w: 0};
     const tipTxt = `<b>${name} · ${set}</b><br>${split === 't' ? 'Test' : 'Validation'}: ${mean.toFixed(2)} ± ${sd.toFixed(2)}%<br>Range across seeds ≈ ${(mean - sd).toFixed(2)}–${(mean + sd).toFixed(2)}`;
-    return `<div class="row${mean === best ? ' best' : ''}" data-tip="${esc(tipTxt)}">
+    return `<div class="row${mean === best ? ' best' : ''}" style="--d:${i * 45}ms" data-tip="${esc(tipTxt)}">
       <div class="lab">${set}<small>${name}</small></div>
       <div class="track" style="color:${col}">
-        <span class="err" style="left:${pos(mean - sd)}%;width:${pos(mean + sd) - pos(mean - sd)}%"></span>
-        <span class="dot" style="left:${pos(mean)}%"></span></div>
+        <span class="err" style="left:${s.l}%;width:${s.w}%"></span>
+        <span class="dot" style="left:${s.d}%"></span></div>
       <div class="val"><b>${mean.toFixed(2)}</b> ± ${sd.toFixed(2)}</div></div>`;
   }).join('');
+  const apply = () => box.querySelectorAll('.row').forEach((row, i) => {
+    const g = goal[i], err = row.querySelector('.err');
+    err.style.left = g.l + '%'; err.style.width = g.w + '%';
+    row.querySelector('.dot').style.left = g.d + '%';
+  });
+  if (firstRows) { firstRows = false; whenShown(box, apply); } else raf2(apply);
+  prevRows = goal;
 }
 seg('#expSeg', k => { expKey = k; drawRows(); });
 seg('#splitSeg', k => { split = k; drawRows(); });
 drawRows();
 
-/* ---------- diverging bars ---------- */
+/* ---------- diverging bars (grow from the zero line) ---------- */
 function diverge(el, data, max, posCol, negCol, fmt) {
-  $(el).innerHTML = data.map(([k, v, note]) => {
+  const box = $(el);
+  box.innerHTML = data.map(([k, v, note], i) => {
     const w = Math.abs(v) / max * 50, neg = v < 0;
     return `<div class="dr" data-tip="${esc(`<b>${k}</b><br>${fmt(v)}${note ? '<br>' + note : ''}`)}"><span>${k}</span>
-      <div class="dt"><i class="${neg ? 'n' : ''}" style="left:${neg ? 50 - w : 50}%;width:${w}%;background:${neg ? negCol : posCol}"></i></div>
+      <div class="dt"><i class="${neg ? 'n' : ''}" data-l="${neg ? 50 - w : 50}" data-w="${w}" style="left:50%;width:0;background:${neg ? negCol : posCol};--d:${i * 55}ms"></i></div>
       <span class="v">${fmt(v)}</span></div>`;
   }).join('');
+  whenShown(box, () => box.querySelectorAll('.dt i').forEach(b => { b.style.left = b.dataset.l + '%'; b.style.width = b.dataset.w + '%'; }));
 }
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
 diverge('#gain', [['River',9.07,'88.47 → 97.54%'],['SeaLake',4.43,'93.27 → 97.70%'],['AnnualCrop',4.19,'88.76 → 92.95%'],['PermanentCrop',2.97,'87.55 → 90.52%'],
@@ -223,10 +343,10 @@ $('#lr').insertAdjacentHTML('afterend', '<p class="small" style="margin-top:10px
 /* ---------- reveal ---------- */
 const rvObs = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  e.target.classList.add('in');
+  show(e.target);
   rvObs.unobserve(e.target);
 }), {threshold: .12});
 document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
-// safety net: never leave a section hidden
-setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }), 1500);
+// safety net: never leave an on-screen section waiting
+setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) show(el); }), 1500);
 }
