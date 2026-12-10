@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tharun KC — ML Engineer</title>
+<meta name="claude:search" content="A one-page machine learning engineer portfolio built around one case study: satellite land-cover classification on EuroSAT. Visitors explore interactive charts of experiment results with error bars, a spectral band explorer, per-class gains and a learning-rate search table. A dark hero shows a pixel satellite scene swept from true colour to false-colour infrared. Also a developer resume or personal site.">
+<meta name="description" content="Tharun KC — aspiring ML engineer. A case study in deep learning for multispectral satellite imagery, with honest, multi-seed results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><i aria-hidden="true"></i>Tharun KC</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="links" aria-label="Open menu">☰</button>
+    <div class="links" id="links">
+      <a href="#method">Method</a>
+      <a href="#eurosat">EuroSAT</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+      <a class="soc" href="https://github.com/BackpropBoy" aria-label="GitHub profile"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+      <a class="soc" href="https://www.linkedin.com/in/tharun-kc-703b7b2bb/" aria-label="LinkedIn profile"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zM4.94 13.4V6.17h-2.4v7.23h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.83 0-1.37.54-1.37 1.25 0 .7.52 1.25 1.33 1.25h.02zM13.6 13.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19V6.17h-2.4c.03.68 0 7.23 0 7.23h2.4V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.88h2.4z"/></svg><span>LinkedIn</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Tharun KC</h1>
+    <p class="role"><b>Aspiring ML engineer</b> from Salem, India. I train models one checked step at a time and report results as mean ± std across seeds.</p>
+    <div class="cta">
+      <a class="btn p" href="#eurosat">See the case study ↓</a>
+      <a class="btn" href="https://github.com/BackpropBoy"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/tharun-kc-703b7b2bb/"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zM4.94 13.4V6.17h-2.4v7.23h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.83 0-1.37.54-1.37 1.25 0 .7.52 1.25 1.33 1.25h.02zM13.6 13.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19V6.17h-2.4c.03.68 0 7.23 0 7.23h2.4V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.88h2.4z"/></svg>LinkedIn</a>
+    </div>
+  </div>
+  <div class="scene" id="scene" role="img" aria-label="A pixel satellite landscape with fields, forest, a river, a lake, a highway and a town. A scan line sweeps across it, turning true colour into false-colour near-infrared, where vegetation glows red and water turns black.">
+    <canvas id="sat"></canvas>
+    <span class="tag l"><i style="background:#e0504a"></i>False colour · NIR R G</span>
+    <span class="tag r"><i style="background:#6b8a3e"></i>True colour · R G B</span>
+  </div>
+  <div class="wrap stats">
+    <div class="stat"><b>98.98%</b><span>best EuroSAT test accuracy, ResNet-18 on RGB</span></div>
+    <div class="stat"><b>+5.79</b><span>points from adding one near-infrared band</span></div>
+    <div class="stat"><b>3 seeds</b><span>behind every reported setting</span></div>
+    <div class="stat"><b>27,000</b><span>Sentinel-2 tiles across 10 land-cover classes</span></div>
+  </div>
+</header>
+
+<main>
+<section class="band alt" id="method">
+  <div class="wrap rv">
+    <h2>Neural nets fail silently, so I check every step</h2>
+    <p class="lede">I follow Andrej Karpathy's <em>A Recipe for Training Neural Networks</em>, with Google's <em>Deep Learning Tuning Playbook</em> for batch size and Andrew Ng's log-scale search for learning rate.</p>
+    <ol class="steps">
+      <li><h3>Become one with the data</h3><p>Looked at tiles, checked pixel ranges, computed NDVI, chose 2–98% clipping.</p></li>
+      <li><h3>Baselines and evaluation</h3><p>Human baseline, loss at init, overfit 4 images, linear baseline, no-leak check.</p></li>
+      <li><h3>Overfit</h3><p>Known architectures (TinyVGG, ResNet-18) before inventing my own.</p></li>
+      <li><h3>Regularize</h3><p>Flip + crop, TrivialAugment, ImageNet pretraining.</p></li>
+      <li><h3>Tune</h3><p>Batch size timed for throughput, then learning rate on a ×3 log grid, cosine decay.</p></li>
+    </ol>
+    <div class="checks">
+      <div class="check hit"><h3>Loss at initialization</h3><div class="big">9.38 → 2.5</div><p>Expected −ln(1/10) ≈ 2.30. ResNet-18 still had ImageNet's 1,000-class head. This check caught a real bug.</p></div>
+      <div class="check"><h3>Human baseline</h3><div class="big">56%</div><p>I labelled 50 random RGB tiles by eye: 28 right. Random guessing is 10%.</p></div>
+      <div class="check"><h3>Overfit 4 images</h3><div class="big">100 steps</div><p>Linear, TinyVGG and ResNet-18 each memorized 4 images, so forward, loss, backward and update are wired correctly.</p></div>
+      <div class="check"><h3>No leaking</h3><div class="big">0 shared</div><p>No image appears in both the train and validation files. Normalization stats come from train only.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="eurosat">
+  <div class="wrap">
+    <div class="phead rv">
+      <div>
+        <h2>EuroSAT: do bands, augmentation or model size matter most?</h2>
+        <p class="lede">CNNs classifying 27,000 Sentinel-2 tiles (64×64 px, 13 spectral bands) into 10 land-cover classes. Three controlled experiments; every setting trained with seeds 42, 43 and 44. I only call a gap real when it beats the spread across seeds.</p>
+        <div class="meta"><span class="chip">PyTorch</span><span class="chip">TorchGeo</span><span class="chip">ResNet-18 from scratch code</span><span class="chip">Multispectral</span><span class="chip">Split 16,200 / 5,400 / 5,400</span></div>
+        <p class="small" style="margin-top:16px"><a href="https://github.com/BackpropBoy/eurosat-project">github.com/BackpropBoy/eurosat-project</a></p>
+      </div>
+      <ul class="findings">
+        <li><b>Pretraining wins</b>ResNet-18, RGB only, 98.98% beats every from-scratch model, even with all 13 bands.</li>
+        <li><b>Bands help a small CNN a lot</b>84.96% → 90.75% → 95.04% as bands go 3 → 4 → 13.</li>
+        <li><b>Augmentation helps only a little</b>About +0.4 points for ResNet-18; within noise for TinyVGG.</li>
+      </ul>
+    </div>
+
+    <div class="panel rv">
+      <h3>Which bands go into the model?</h3>
+      <p class="small">Sentinel-2's 13 bands in wavelength order; bar height shows ground resolution: tall 10 m, mid 20 m, short 60 m. Pick a setting to see what TinyVGG and TinyVgg2 scored with it.</p>
+      <div class="seg" role="group" aria-label="Band setting" id="bandSeg">
+        <button aria-pressed="true" data-k="rgb">RGB · 3</button>
+        <button aria-pressed="false" data-k="nir">RGB + NIR · 4</button>
+        <button aria-pressed="false" data-k="all">All 13</button>
+      </div>
+      <div class="fig" id="bandFig"><svg id="bandSvg" aria-label="Sentinel-2 band chart"></svg></div>
+      <div class="readout" id="bandRead"></div>
+    </div>
+
+    <div class="panel rv">
+      <div class="ctrls">
+        <div>
+          <h3 id="expTitle">Experiment results</h3>
+        </div>
+        <div class="seg" role="group" aria-label="Split" id="splitSeg">
+          <button aria-pressed="true" data-k="t">Test</button>
+          <button aria-pressed="false" data-k="v">Validation</button>
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Experiment" id="expSeg">
+        <button aria-pressed="true" data-k="aug">Augmentation</button>
+        <button aria-pressed="false" data-k="bands">Bands</button>
+        <button aria-pressed="false" data-k="size">Bigger CNN</button>
+        <button aria-pressed="false" data-k="all">All runs</button>
+      </div>
+      <p class="small" id="expNote"></p>
+      <div class="legend" style="margin-bottom:12px">
+        <span><i style="background:var(--red)"></i>ResNet-18 · 11.2M params, ImageNet init</span>
+        <span><i style="background:var(--blue)"></i>TinyVGG · 28.6K params</span>
+        <span><i style="background:var(--ochre)"></i>TinyVgg2 · 277K params, BatchNorm</span>
+      </div>
+      <div class="axis"><span></span><div class="ticks" id="ticks"></div><span></span></div>
+      <div class="rows" id="rows"></div>
+      <p class="small" style="margin-top:14px">Dot = mean accuracy over 3 seeds; whisker = ± 1 std. Axis starts at 82% to show seed spread.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="panel rv">
+        <h3>Where NIR helped: per-class test accuracy gain</h3>
+        <p class="small">TinyVgg2, RGB vs RGB + NIR, seed 42. Points gained or lost per class.</p>
+        <div class="div" id="gain"></div>
+        <p class="small" style="margin-top:12px">River gained most: water absorbs NIR, so a thin dark strip stands out pixel by pixel. Drops of about 1 point are within single-seed noise.</p>
+      </div>
+      <div class="panel rv">
+        <h3>Mean NDVI per class, before training</h3>
+        <p class="small">NDVI = (NIR − Red) / (NIR + Red), 200 training tiles per class. Plants near +1, water below 0.</p>
+        <div class="div" id="ndvi"></div>
+        <p class="small" style="margin-top:12px">The three crop classes sit near 0.37, so NDVI alone can't separate them; the CNN must use texture.</p>
+      </div>
+    </div>
+
+    <div class="panel rv">
+      <h3>Learning-rate search, ×3 steps on a log scale</h3>
+      <p class="small">Three-epoch runs, validation accuracy. If the best value sat at the edge of the range, I tried one step further. Batch size 128 was picked first, by throughput on a T4 (329 → 346 images/s from 32 to 256).</p>
+      <div class="scroll"><table id="lr"></table></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band alt" id="stack">
+  <div class="wrap rv">
+    <h2>Tools I use, and where I'm headed</h2>
+    <p class="lede">ECE graduate working on DSA and ML, aiming for a top MS program in AI/ML.</p>
+    <div class="stack3">
+      <div><h3>Deep learning</h3><ul><li>PyTorch</li><li>torchvision</li><li>TorchGeo</li><li>torchinfo</li><li>CNNs · ResNet</li><li>Augmentation</li></ul></div>
+      <div><h3>Classical ML and data</h3><ul><li>scikit-learn</li><li>pandas</li><li>NumPy</li><li>Matplotlib</li><li>Seaborn</li></ul></div>
+      <div><h3>Foundations</h3><ul><li>Python</li><li>Jupyter</li><li>Git · GitHub</li><li>Linked lists</li><li>Hash maps</li><li>Binary search · Trees</li></ul></div>
+    </div>
+    <ol class="tl">
+      <li><time>2026</time><div><b>CS50P: Introduction to Programming with Python</b>, Harvard University · <a href="https://cs50.harvard.edu/certificates/3b35873e-8ed7-46ca-a364-ffb0055f1008">certificate</a></div></li>
+      <li><time>2022–2026</time><div><b>B.E. Electronics and Communication Engineering</b>, Vinayaka Mission's Kirupananda Variyar Engineering College, Salem</div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap rv">
+    <h2>Let's build something measurable</h2>
+    <p class="lede">Open to ML internships, research assistant roles and collaborations on computer vision or remote sensing.</p>
+    <div class="cta">
+      <a class="btn p" href="https://www.linkedin.com/in/tharun-kc-703b7b2bb/"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zM4.94 13.4V6.17h-2.4v7.23h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.83 0-1.37.54-1.37 1.25 0 .7.52 1.25 1.33 1.25h.02zM13.6 13.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19V6.17h-2.4c.03.68 0 7.23 0 7.23h2.4V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.88h2.4z"/></svg>Connect on LinkedIn</a>
+      <a class="btn" href="https://github.com/BackpropBoy"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Follow on GitHub</a>
+    </div>
+    <ul class="urls">
+      <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/tharun-kc-703b7b2bb/">linkedin.com/in/tharun-kc-703b7b2bb</a></li>
+      <li><span>GitHub</span><a href="https://github.com/BackpropBoy">github.com/BackpropBoy</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer><div class="wrap fw"><span>© 2026 Tharun KC · Salem, India · Hero scene is drawn procedurally, not real imagery.</span><span class="fl"><a href="https://github.com/BackpropBoy"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/tharun-kc-703b7b2bb/"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zM4.94 13.4V6.17h-2.4v7.23h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.83 0-1.37.54-1.37 1.25 0 .7.52 1.25 1.33 1.25h.02zM13.6 13.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19V6.17h-2.4c.03.68 0 7.23 0 7.23h2.4V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.88h2.4z"/></svg>LinkedIn</a></span></div></footer>
+<div id="tip" role="tooltip"></div>
+<script src="script.js"></script>
+</body>
+</html>
