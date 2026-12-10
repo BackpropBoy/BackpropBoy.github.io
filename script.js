@@ -17,6 +17,23 @@ const navObs = new IntersectionObserver(es => es.forEach(e => {
 }), {rootMargin: '-45% 0px -50% 0px'});
 document.querySelectorAll('main section[id]').forEach(s => navObs.observe(s));
 
+/* ---------- theme toggle ---------- */
+const root = document.documentElement, themeBtn = $('#theme'), sysDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+function syncTheme() {
+  const d = isDark();
+  root.classList.toggle('is-dark', d);
+  themeBtn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
+}
+themeBtn.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+  syncTheme();
+});
+sysDark.addEventListener('change', syncTheme);
+syncTheme();
+
 /* ---------- tooltip ---------- */
 const tip = $('#tip');
 document.addEventListener('pointermove', e => {
