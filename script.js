@@ -1,4 +1,5 @@
 {
+document.documentElement.classList.add('js');
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -209,4 +210,6 @@ const rvObs = new IntersectionObserver(es => es.forEach(e => {
   rvObs.unobserve(e.target);
 }), {threshold: .12});
 document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
+// safety net: never leave a section hidden
+setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }), 1500);
 }

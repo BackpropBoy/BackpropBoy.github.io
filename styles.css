@@ -6,23 +6,23 @@ COLOUR  deep orbit ink #0f1214 hero band in both themes; false-colour vegetation
 TYPE    Archivo expanded 800 for titles, Archivo for text, tabular figures everywhere
 LAYOUT  full-bleed bands on one 1240px axis; stacked on phones: title, picture, controls
 */
+/* plain variables + media query instead of light-dark(), so older Safari/Chrome still get colours */
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0f1214);
-  --bg2:light-dark(#f3f4f4,#161a1d);
-  --ink:light-dark(#121416,#eceeef);
-  --mute:light-dark(#5b6166,#9aa2a8);
-  --line:light-dark(#dfe2e4,#2a3035);
+  color-scheme:light;
+  --bg:#ffffff;--bg2:#f3f4f4;--ink:#121416;--mute:#5b6166;--line:#dfe2e4;
+  --red:#d9483b;--blue:#1f8fc6;--ochre:#a8830f;--grey:#b9bec2;
   --deep:#0f1214;--deepink:#eceeef;--deepmute:#9aa2a8;
-  --red:light-dark(#d9483b,#e8604c);
-  --blue:light-dark(#1f8fc6,#2f9ad2);
-  --ochre:light-dark(#a8830f,#b8922a);
-  --grey:light-dark(#b9bec2,#4a5156);
   --r:14px;
   --head:"Archivo",system-ui,sans-serif;
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){color-scheme:dark;
+    --bg:#0f1214;--bg2:#161a1d;--ink:#eceeef;--mute:#9aa2a8;--line:#2a3035;
+    --red:#e8604c;--blue:#2f9ad2;--ochre:#b8922a;--grey:#4a5156}
+}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0f1214;--bg2:#161a1d;--ink:#eceeef;--mute:#9aa2a8;--line:#2a3035;
+  --red:#e8604c;--blue:#2f9ad2;--ochre:#b8922a;--grey:#4a5156}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Archivo",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -39,7 +39,7 @@ p{margin:0 0 1em;max-width:68ch}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 88%,transparent);backdrop-filter:blur(10px);color:var(--deepink);border-bottom:1px solid #ffffff14}
+.nav{position:sticky;top:0;z-index:20;background:#0f1214e6;background:color-mix(in srgb,var(--deep) 88%,transparent);backdrop-filter:blur(10px);color:var(--deepink);border-bottom:1px solid #ffffff14}
 .nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);height:60px;max-width:none}
 .brand{font-family:var(--head);font-weight:800;font-stretch:112%;text-decoration:none;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px}
 .brand i{width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,#e8604c 50%,#2f9ad2 50%)}
@@ -195,6 +195,6 @@ footer{background:var(--deep);color:var(--deepmute);font-size:13.5px;padding:20p
 /* tooltip + reveal */
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--deep);color:var(--deepink);font-size:13px;padding:8px 10px;border-radius:8px;max-width:240px;opacity:0;transition:opacity .12s;box-shadow:0 6px 24px #0004}
 #tip.on{opacity:1}
-.rv{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}
-.rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+.js .rv{transform:translateY(18px);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.js .rv{transform:none}}
