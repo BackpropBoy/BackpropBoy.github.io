@@ -273,7 +273,7 @@ const R = {
   size:[['tv','RGB',84.27,.41,84.96,.44],['tv2','RGB',92.44,.27,93.01,.21],['tv','RGB + NIR',91.01,.48,90.75,.61],
         ['tv2','RGB + NIR',95.14,.33,94.99,.20],['tv','All 13 bands',94.67,.26,95.04,.21],['tv2','All 13 bands',97.20,.04,97.18,.11]]};
 const NOTE = {
-  aug:'RGB input, each model at its own learning rate, 30 epochs. ResNet-18 gained a small but consistent +0.41 from flip + crop. TinyVGG stayed at 84–85% whatever the augmentation; its training accuracy fell below validation, so it was too small, not overfitting.',
+  aug:'RGB input, each model at its own learning rate, 30 epochs. ResNet-18 gained a small but consistent +0.41 from flip + crop. TinyVGG stayed at 84–85% whatever the augmentation; its training accuracy stayed below validation, so it was not overfitting; it was too small, which the bigger CNN later confirmed.',
   bands:'TinyVGG, flip + crop, learning rate 0.003. Only the first conv layer changes (3 → 4 → 13 channels). Every run with more bands beat every run with fewer, on validation and test.',
   size:'TinyVGG2 has 64 filters and BatchNorm, with its own learning-rate search (0.0003). The bigger model gained +8.05 on RGB and +2.14 on all 13 bands, so extra bands mattered less once capacity rose.',
   all:'Every setting from the three experiments, sorted by accuracy. RGB-only ResNet-18 sits on top.'};
@@ -336,7 +336,7 @@ const LRD = [['ResNet-18',{'0.00003':98.0,'0.0001':98.2,'0.0003':96.2,'0.001':'9
   ['TinyVGG',{'0.0003':59.4,'0.001':67.0,'0.003':76.8,'0.01':69.6},'0.003'],
   ['TinyVGG2',{'0.0001':70.7,'0.0003':76.2},'0.0003']];
 $('#lr').innerHTML = `<thead><tr><th>Model</th>${LRS.map(l => `<th class="n">${l}</th>`).join('')}<th class="n">Picked</th></tr></thead><tbody>` +
-  LRD.map(([m, d, p]) => `<tr><td>${m}</td>${LRS.map(l => d[l] === undefined ? '<td class="n small">—</td>' : `<td class="n">${l === p ? `<b>${d[l]}%</b>` : d[l] + '%'}</td>`).join('')}<td class="n"><span class="pill">${p}</span></td></tr>`).join('') +
+  LRD.map(([m, d, p]) => `<tr><td>${m}</td>${LRS.map(l => d[l] === undefined ? '<td class="n small">—</td>' : `<td class="n">${l === p ? `<b>${d[l]}%</b>` : String(d[l]).replace('*', '') + '%' + (String(d[l]).includes('*') ? '*' : '')}</td>`).join('')}<td class="n"><span class="pill">${p}</span></td></tr>`).join('') +
   `</tbody>`;
 $('#lr').insertAdjacentHTML('afterend', '<p class="small" style="margin-top:10px">* jumped around between epochs. — not tried, or for TinyVGG2’s larger values, output not saved.</p>');
 
