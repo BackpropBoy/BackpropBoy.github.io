@@ -221,8 +221,8 @@ const SETS = {rgb:['B02','B03','B04'], nir:['B02','B03','B04','B08'], all:BANDS.
 const HUE = {B02:'#3d7be0',B03:'#3fa45b',B04:'#d9483b',B08:'#8e1f2a'};
 const READ = {
   rgb:[['84.96%','TinyVGG test, ± 0.44'],['93.01%','TinyVGG2 test, ± 0.21'],['98.98%','ResNet-18, pretrained, RGB only']],
-  nir:[['90.75%','TinyVGG test, ± 0.61'],['94.99%','TinyVGG2 test, ± 0.20'],['+5.79','points for TinyVGG from NIR alone']],
-  all:[['95.04%','TinyVGG test, ± 0.21'],['97.18%','TinyVGG2 test, ± 0.11'],['+4.29','points from the other 9 bands together']]};
+  nir:[['90.75%','TinyVGG test, ± 0.61'],['94.99%','TinyVGG2 test, ± 0.20'],['+5.79','points for TinyVGG from adding NIR to RGB']],
+  all:[['95.04%','TinyVGG test, ± 0.21'],['97.18%','TinyVGG2 test, ± 0.11'],['+4.29','points from adding the other 9 bands']]};
 let bandKey = 'rgb', prevOn = new Set();
 const bsvg = $('#bandSvg'), bandRead = $('#bandRead');
 function buildBands() {
