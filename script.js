@@ -273,7 +273,7 @@ const R = {
   size:[['tv','RGB',84.27,.41,84.96,.44],['tv2','RGB',92.44,.27,93.01,.21],['tv','RGB + NIR',91.01,.48,90.75,.61],
         ['tv2','RGB + NIR',95.14,.33,94.99,.20],['tv','All 13 bands',94.67,.26,95.04,.21],['tv2','All 13 bands',97.20,.04,97.18,.11]]};
 const NOTE = {
-  aug:'RGB input, each model at its own learning rate, 30 epochs. ResNet-18 gained a small but consistent +0.41 from flip + crop. TinyVGG stayed at 84–85% whatever the augmentation; its training accuracy stayed below validation, so it was not overfitting; it was too small, which the bigger CNN later confirmed.',
+  aug:'RGB input, each model at its own learning rate, 30 epochs. ResNet-18 gained a small but consistent +0.41 from flip + crop. TinyVGG stayed at 84–85% whatever the augmentation. Without augmentation it overfit (98% train vs 84% validation); TrivialAugment removed that gap (81% train vs 85% validation), yet validation did not improve, so the real limit was model size, which the bigger CNN later confirmed.',
   bands:'TinyVGG, flip + crop, learning rate 0.003. Only the first conv layer changes (3 → 4 → 13 channels). Every run with more bands beat every run with fewer, on validation and test.',
   size:'TinyVGG2 has 64 filters and BatchNorm, with its own learning-rate search (0.0003). The bigger model gained +8.05 on RGB and +2.14 on all 13 bands, so extra bands mattered less once capacity rose.',
   all:'Every setting from the three experiments, sorted by accuracy. RGB-only ResNet-18 sits on top.'};

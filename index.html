@@ -151,7 +151,7 @@
       <li><h3>Tune</h3><p>Batch size timed for throughput, then learning rate on a ×3 log grid, cosine decay.</p></li>
     </ol>
     <div class="checks">
-      <div class="check hit"><h3>Loss at initialization</h3><div class="big">9.38 → 2.5</div><p>Expected −ln(1/10) ≈ 2.30 for 10 classes. The first value, 9.38, was far too high: ResNet-18 still had ImageNet's 1,000-class head. After swapping in a 10-class head, the starting loss was 2.5. This check caught a real bug.</p></div>
+      <div class="check hit"><h3>Loss at initialization</h3><div class="big">9.38 → 2.5</div><p>Expected −ln(1/10) ≈ 2.30 for 10 classes. The first value, 9.38, was far too high: ResNet-18 still had ImageNet's 1,000-class head. After swapping in a 10-class head, the starting loss was about 2.5, close to the expected 2.30. This check caught a real bug.</p></div>
       <div class="check"><h3>Human baseline</h3><div class="big">56%</div><p>I labelled 50 random RGB tiles by eye: 28 right. Random guessing is 10%.</p></div>
       <div class="check"><h3>Overfit 4 images</h3><div class="big">100 steps</div><p>Linear, TinyVGG and ResNet-18 each memorized 4 images, so forward, loss, backward and update are wired correctly.</p></div>
       <div class="check"><h3>No leaking</h3><div class="big">0 shared</div><p>No image appears in both the train and validation files. Normalization stats come from train only.</p></div>
@@ -190,7 +190,7 @@
       <div><h3>Classical ML and data</h3><ul><li>scikit-learn</li><li>pandas</li><li>NumPy</li><li>Matplotlib</li><li>Seaborn</li></ul></div>
       <div><h3>Foundations</h3><ul><li>Python</li><li>Jupyter</li><li>Git · GitHub</li></ul></div>
     </div>
-    <p class="fund"><b>CS fundamentals:</b> linked lists, hash maps, binary search, trees.</p>
+    <p class="fund"><b>CS fundamentals:</b> linked lists, hash maps, binary search.</p>
     <ol class="tl">
       <li><time>2026</time><div><b>CS50P: Introduction to Programming with Python</b>, Harvard University · <a href="https://cs50.harvard.edu/certificates/3b35873e-8ed7-46ca-a364-ffb0055f1008">certificate</a></div></li>
     </ol>
